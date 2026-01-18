@@ -1,0 +1,106 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    WHITE-LABEL BLOG PLATFORM STRUCTURE                        ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CONFIG LAYER (What You Edit For Each Client)                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  📁 config/                                                                 │
+│  ├── branding.config.js ────► Company name, emails, domain, social        │
+│  ├── theme.config.js ────────► Colors, fonts, visual style                │
+│  └── content.config.js ──────► Hero, sections, messaging                  │
+│                                                                             │
+│  📁 public/                                                                 │
+│  ├── logo.png ───────────────► Client logo (replace this)                 │
+│  └── favicon.png ────────────► Browser icon (replace this)                │
+│                                                                             │
+│  📄 .env ────────────────────► Secrets, database, API keys                 │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                                      ↓ Consumed By ↓
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ APPLICATION LAYER (Don't Touch - Works For All Clients)                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  📁 app/                          📁 components/                           │
+│  ├── page.tsx ────────────────► ├── Header.tsx ──► Uses branding config   │
+│  ├── blog/                      ├── Hero.tsx ────► Uses content config    │
+│  │   ├── page.tsx              ├── Contact.tsx ─► Uses branding config    │
+│  │   └── [slug]/page.tsx       └── Footer.tsx ──► Uses branding config    │
+│  └── api/                                                                  │
+│      ├── contact/route.ts ─────────────────────► Uses branding emails     │
+│      └── blog/routes.ts                                                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                                      ↓ Renders To ↓
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CLIENT WEBSITE (What The User Sees)                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  🏠 Homepage                         📝 Blog                               │
+│  ┌─────────────────────────┐        ┌─────────────────────────┐           │
+│  │ [Client Logo]     [Nav] │        │ [Client Logo]     [Nav] │           │
+│  ├─────────────────────────┤        ├─────────────────────────┤           │
+│  │                         │        │  Latest Articles        │           │
+│  │   Hero Section          │        │  ├─ Article 1          │           │
+│  │   (from content.config) │        │  ├─ Article 2          │           │
+│  │                         │        │  └─ Article 3          │           │
+│  ├─────────────────────────┤        └─────────────────────────┘           │
+│  │  Problem / Solution     │                                              │
+│  ├─────────────────────────┤        📧 Contact Form                       │
+│  │  Contact Form           │        → Sends to client email               │
+│  └─────────────────────────┘        → Uses SendGrid                       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                         HOW IT WORKS FOR YOU                                  ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+For Client A:                        For Client B:
+┌─────────────────────┐             ┌─────────────────────┐
+│ ClientA/            │             │ ClientB/            │
+│ ├── config/         │             │ ├── config/         │
+│ │   └── branding   │             │ │   └── branding   │
+│ │       name: "A"  │             │ │       name: "B"  │
+│ │       color: 🟦  │             │ │       color: 🟢  │
+│ ├── public/         │             │ ├── public/         │
+│ │   └── logo-A.png │             │ │   └── logo-B.png │
+│ └── .env            │             │ └── .env            │
+│     domain: a.com   │             │     domain: b.com   │
+└─────────────────────┘             └─────────────────────┘
+         ↓                                   ↓
+    Website A                           Website B
+    (Blue theme)                        (Green theme)
+    Logo A                              Logo B
+    a.com                               b.com
+
+Both use the SAME application code!
+Only the config files are different!
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                         YOUR WORKFLOW                                         ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+New Client Signup
+        ↓
+Copy template: cp -r white-label client-name/
+        ↓
+Edit 3 config files (5 minutes)
+        ↓
+Replace 2 images (logo, favicon)
+        ↓
+Set .env variables
+        ↓
+Run validation: node scripts/validate-config.js
+        ↓
+Deploy to EC2
+        ↓
+✅ Client site live!
+
+Time: 15-30 minutes per client

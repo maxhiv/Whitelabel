@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  app:
+    image: ${CI_REGISTRY_IMAGE:-registry.gitlab.com/jrb2-dev/verischema}:latest
+    container_name: verischema_app
+    ports:
+      - "3000:3000"  # Marketing site - OK to be public
+    depends_on:
+      - db
+    environment:
+      - NODE_ENV=production
+      - MYSQL_HOST=db
+      - MYSQL_DATABASE=${DB_NAME:-verischema}
+      - MYSQL_USER=${DB_USER:-verischema}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      # AWS SES Configuration
+      - AWS_REGION=${AWS_REGION:-us-east-2}
+      - SENDER_EMAIL=${SENDER_EMAIL:-noreply@verischema.com}
+      - RECIPIENT_EMAIL=${RECIPIENT_EMAIL:-speedycases@gmail.com}
+    restart: unless-stopped
+    networks:
+      - verischema_network
+    # Resource limits (prevent abuse)
+    env_file:
+      - .env    
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  db:
+    image: mysql:8.0
+    container_name: verischema_db
+    # ✓ NO ports section = NOT exposed to internet
+    # Database only accessible via internal Docker network
+    environment:
+      - MYSQL_DATABASE=${DB_NAME:-verischema}
+      - MYSQL_USER=${DB_USER:-verischema}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - verischema_db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - verischema_network
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  adminer:
+    image: adminer
+    container_name: verischema_adminer
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8080:8080"  # ✓ Localhost only - use SSH tunnel
+    networks:
+      - verischema_network
+
+volumes:
+  verischema_db_data:
+    driver: local
+
+networks:
+  verischema_network:
+    driver: bridge

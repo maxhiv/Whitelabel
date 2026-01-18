@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: verischema_app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      - NODE_ENV=local
+      - MYSQL_HOST=db
+      - MYSQL_DATABASE=${DB_NAME:-verischema}
+      - MYSQL_USER=${DB_USER:-verischema}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      # Optional email/AWS vars (safe defaults)
+      - AWS_REGION=${AWS_REGION:-us-east-2}
+      - SENDER_EMAIL=${SENDER_EMAIL:-noreply@verischema.com}
+      - RECIPIENT_EMAIL=${RECIPIENT_EMAIL:-local@localhost}
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - verischema_network
+
+  db:
+    image: mysql:8.0
+    container_name: verischema_db
+    ports:
+      - "3306:3306"   # Local dev ONLY
+    environment:
+      - MYSQL_DATABASE=${DB_NAME:-verischema}
+      - MYSQL_USER=${DB_USER:-verischema}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - verischema_db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - verischema_network
+
+  adminer:
+    image: adminer
+    container_name: verischema_adminer
+    depends_on:
+      - db
+    ports:
+      - "8090:8080"
+    restart: unless-stopped
+    networks:
+      - verischema_network
+
+volumes:
+  verischema_db_data:
+    driver: local
+
+networks:
+  verischema_network:
+    driver: bridge
